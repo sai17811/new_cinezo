@@ -1,0 +1,109 @@
+/*
+ * Cinezo page grid — loaded last.
+ * One container for header, page content and footer so every page lines up
+ * on the same left edge at every width. Uses `main#root` specificity on
+ * purpose: theme.css styles `main#root input/select/article/label` and would
+ * otherwise override the workspace and customer components.
+ */
+:root { --page-max: 1160px; --gutter: clamp(16px, 4vw, 40px); }
+
+/* Shell: full-bleed header band and footer, centred content column. */
+main#root, main#root:has(.customer-page), main#root:has(.workspace-page) { max-width: none; margin: 0; padding: 0; }
+main#root > .hd { margin: 0; padding: calc(12px + env(safe-area-inset-top, 0px)) 0 12px; }
+main#root > .hd .hdin,
+main#root > footer,
+main#root .workspace-page,
+main#root .policy-page {
+  width: min(var(--page-max), 100% - 2 * var(--gutter));
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+main#root > .hd .hdin { min-height: 44px; }
+/* workspace.css gives the header their own padding and width; neutralise them. */
+main#root:is(:has(.customer-page), :has(.workspace-page)) > .hd { padding-left: 0; padding-right: 0; }
+main#root:is(:has(.customer-page), :has(.workspace-page)) > .hd .hdin,
+main#root:is(:has(.customer-page), :has(.workspace-page)) > footer { width: min(var(--page-max), 100% - 2 * var(--gutter)); max-width: none; padding-left: 0; padding-right: 0; }
+main#root > footer { margin-top: 40px; margin-bottom: 0; padding: 20px 0 calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--bd); font-size: 12px; }
+main#root:has(.customer-page) { --page-max: 560px; --gutter: 16px; }
+main#root:has(.customer-page) > footer { text-align: center; margin-top: 0; }
+main#root > footer a { display: inline-block; padding: 8px 2px; color: var(--mu); text-underline-offset: 3px; }
+main#root > footer a:hover { color: var(--tx); }
+
+/* Admin and finance sit inside the workspace column: no second gutter. */
+main#root .workspace-page .platform { max-width: none; padding: 0; }
+main#root .workspace-page > h1:first-child { margin-top: 0; }
+main#root .workspace-page .platform :is(input:not([type=checkbox]), select) { margin: 0; }
+main#root .workspace-page .platform label { margin: 0; }
+
+/* Policy pages. */
+main#root .policy-page { padding-top: clamp(24px, 5vw, 56px); }
+main#root .policy-page section { max-width: 760px; margin: 0; padding: clamp(20px, 3vw, 32px); border-radius: 18px; }
+main#root .policy-page h1 { margin: 0 0 12px; font: 600 clamp(30px, 4vw, 44px)/1.15 Fraunces, Georgia, serif; letter-spacing: -.03em; }
+main#root .policy-page p { line-height: 1.7; }
+
+/* Workspace form controls: full width, flush with the card edge. */
+main#root .workspace-page :is(input:not([type=checkbox]), select, textarea) { width: 100%; max-width: 100%; margin: 6px 0 10px; padding: 11px 13px; min-height: 46px; border-radius: 12px; }
+main#root .workspace-page input[type=checkbox] { width: 18px; height: 18px; margin: 0 10px 0 0; padding: 0; min-height: 0; }
+main#root .workspace-page label { margin: 12px 0; }
+main#root .workspace-page label:has(> input[type=checkbox]) { display: flex; align-items: center; }
+main#root .workspace-page button { margin: 0; }
+
+/* Store picker, sign out and admin link on one row. */
+.workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 8px; }
+main#root .workspace-page .workspace-toolbar select:not([multiple]) { width: min(340px, 100%); margin: 0; }
+.workspace-toolbar a { font-size: 14px; font-weight: 650; }
+
+/* Order cards: even spacing, actions in a wrapping row. */
+main#root .workspace-order-grid { gap: 14px; }
+main#root .workspace-page article.workspace-order-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+main#root .workspace-order-card > p { margin: 0; }
+.workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workspace-actions:empty { display: none; }
+.workspace-actions > :is(form, details, select) { flex: 1 1 100%; }
+main#root .workspace-order-card form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+main#root .workspace-order-card form > :is(input, label) { flex: 1 1 160px; margin: 0; }
+main#root .workspace-order-card form label input { margin: 6px 0 0; }
+
+/* Refund form folds away until needed. */
+.workspace-refund { border-top: 1px solid var(--bd); padding-top: 10px; }
+.workspace-refund summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ac2); padding: 6px 0; list-style-position: inside; }
+.workspace-refund[open] summary { margin-bottom: 4px; }
+
+/* Store statement as a scrollable table. */
+.workspace-table-wrap { overflow-x: auto; margin: 4px -4px 0; padding: 0 4px; }
+main#root .workspace-page .workspace-table { display: table; width: 100%; min-width: 620px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+main#root .workspace-table th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); font-weight: 700; }
+main#root .workspace-table :is(th, td) { padding: 10px 12px; white-space: nowrap; }
+main#root .workspace-table td.num, main#root .workspace-table th.num { text-align: right; }
+
+/* Finance page. */
+main#root .finance-empty { margin-top: 18px; }
+
+@media (max-width: 540px) {
+  .workspace-toolbar > :is(select, button) { flex: 1 1 auto; }
+}
+
+/* ── Light theme (cinezo.in parity) ──────────────────────────────
+ * The customer pages carry their own light theme in features/order/order.css. */
+main#root > .hd .hacts { display: flex; align-items: center; gap: 8px; }
+main#root > .hd { background: var(--glass); }
+:root[data-theme="light"] .workspace-state { background: var(--sf2); color: var(--tx); }
+:root[data-theme="light"] .workspace-state:is(.state-ready, .state-collected, .state-delivered) { background: #dcf1e4; color: #1f6a43; }
+:root[data-theme="light"] .workspace-state:is(.state-received, .state-preparing) { background: #f7e7c6; color: #7a5408; }
+:root[data-theme="light"] .workspace-state:is(.state-rejected, .state-cancelled) { background: #f9dfdd; color: #9b2c2c; }
+:root[data-theme="light"] .workspace-live { color: #1f6a43; background: rgba(62,160,100,.10); border-color: rgba(62,160,100,.3); }
+:root[data-theme="light"] .workspace-page [role=alert]:not(:empty) { color: #b42318; }
+
+/* Kept from the retired theme.css (its main#root rules fought the page styles,
+ * and its print rule hid everything except <details>, blanking receipts). */
+main#root small { color: var(--mu); }
+main#root .policy-page section { background: var(--sf); border: 1px solid var(--bd); }
+
+/* Join page for invite links */
+.join-invite .join-mfa { display: grid; gap: 8px; justify-items: start; margin: 8px 0 12px; padding: 14px; border: 1px solid var(--bd2); border-radius: 14px; background: var(--sf2); }
+.join-invite .join-mfa img { padding: 8px; border-radius: 12px; background: #fff; }
+.join-invite .join-mfa small { color: var(--mu); line-height: 1.45; }
+.join-invite .join-mfa code { letter-spacing: .08em; font-size: 12.5px; }

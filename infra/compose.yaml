@@ -1,0 +1,16 @@
+services:
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: cinezo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - cinezo-db:/var/lib/postgresql
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+volumes:
+  cinezo-db:

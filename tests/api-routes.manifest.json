@@ -1,0 +1,438 @@
+[
+  {
+    "method": "GET",
+    "path": "/health"
+  },
+  {
+    "method": "GET",
+    "path": "/health/live"
+  },
+  {
+    "method": "GET",
+    "path": "/health/ready"
+  },
+  {
+    "method": "POST",
+    "path": "/invites/accept"
+  },
+  {
+    "method": "POST",
+    "path": "/login"
+  },
+  {
+    "method": "POST",
+    "path": "/login/code"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/overview"
+  },
+  {
+    "method": "POST",
+    "path": "/logout"
+  },
+  {
+    "method": "GET",
+    "path": "/me"
+  },
+  {
+    "method": "GET",
+    "path": "/menu"
+  },
+  {
+    "method": "GET",
+    "path": "/metrics"
+  },
+  {
+    "method": "POST",
+    "path": "/orders"
+  },
+  {
+    "method": "GET",
+    "path": "/orders/:id"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/cancel"
+  },
+  {
+    "method": "GET",
+    "path": "/orders/:id/events"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/gateway"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/issues"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/privacy"
+  },
+  {
+    "method": "GET",
+    "path": "/orders/:id/receipt"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/test-payment"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/:id/verify"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/flags"
+  },
+  {
+    "method": "PATCH",
+    "path": "/platform/flags/:name"
+  },
+  {
+    "method": "POST",
+    "path": "/platform/legacy-tags"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/privacy"
+  },
+  {
+    "method": "POST",
+    "path": "/platform/reset"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/roles"
+  },
+  {
+    "method": "POST",
+    "path": "/reset"
+  },
+  {
+    "method": "GET",
+    "path": "/sessions"
+  },
+  {
+    "method": "DELETE",
+    "path": "/sessions/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/board"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/events"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/invites"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/issues"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/issues/:id/resolve"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/menu"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/menu"
+  },
+  {
+    "method": "PATCH",
+    "path": "/stores/:store/menu/:id"
+  },
+  {
+    "method": "PUT",
+    "path": "/stores/:store/menu/:id"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/orders/:id/actions"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/orders/:id/refunds"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/reports"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/reports.csv"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/runners"
+  },
+  {
+    "method": "DELETE",
+    "path": "/stores/:store/runners/:id"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/seats"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/settings"
+  },
+  {
+    "method": "PATCH",
+    "path": "/stores/:store/settings"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/statement"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/statement.csv"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/team"
+  },
+  {
+    "method": "GET",
+    "path": "/{*path}"
+  },
+  {
+    "method": "GET",
+    "path": "/me/theatres"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre"
+  },
+  {
+    "method": "POST",
+    "path": "/theatres/:theatre/stores"
+  },
+  {
+    "method": "POST",
+    "path": "/theatres/:theatre/runners"
+  },
+  {
+    "method": "DELETE",
+    "path": "/theatres/:theatre/runners/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/plans"
+  },
+  {
+    "method": "GET",
+    "path": "/platform/theatres"
+  },
+  {
+    "method": "POST",
+    "path": "/platform/theatres"
+  },
+  {
+    "method": "PATCH",
+    "path": "/platform/theatres/:theatre/subscription"
+  },
+  {
+    "method": "POST",
+    "path": "/platform/invoices/:id/paid"
+  },
+  {
+    "method": "GET",
+    "path": "/offers"
+  },
+  {
+    "method": "POST",
+    "path": "/orders/quote"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/offers"
+  },
+  {
+    "method": "POST",
+    "path": "/theatres/:theatre/offers"
+  },
+  {
+    "method": "PATCH",
+    "path": "/theatres/:theatre/offers/:id"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/webhooks/razorpay/:theatre"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/payments"
+  },
+  {
+    "method": "PUT",
+    "path": "/theatres/:theatre/payments"
+  },
+  {
+    "method": "DELETE",
+    "path": "/theatres/:theatre/payments"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/refunds"
+  },
+  {
+    "method": "POST",
+    "path": "/theatres/:theatre/refunds/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/pos/shift"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/shift"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/shift/close"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/quote"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/pos/sales"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/sales"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/pos/sales/:id"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/sales/:id/cancel"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/pos/sales/:id/test-payment"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/inventory"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/inventory/history"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/inventory/deliveries"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/inventory/deliveries"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/inventory/wastage"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/inventory/counts"
+  },
+  {
+    "method": "PATCH",
+    "path": "/stores/:store/inventory/items/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/reports/sales"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/reports/sales.csv"
+  },
+  {
+    "method": "GET",
+    "path": "/invites/:token"
+  },
+  {
+    "method": "GET",
+    "path": "/theatres/:theatre/invites"
+  },
+  {
+    "method": "POST",
+    "path": "/theatres/:theatre/invites"
+  },
+  {
+    "method": "DELETE",
+    "path": "/theatres/:theatre/invites/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/seat-menu"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/quote"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets"
+  },
+  {
+    "method": "GET",
+    "path": "/baskets/:id"
+  },
+  {
+    "method": "GET",
+    "path": "/baskets/:id/events"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/:id/cancel"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/:id/issues"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/:id/test-payment"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/:id/gateway"
+  },
+  {
+    "method": "POST",
+    "path": "/baskets/:id/verify"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/menu/:id/options"
+  },
+  {
+    "method": "DELETE",
+    "path": "/stores/:store/menu/:id/options/:option"
+  },
+  {
+    "method": "POST",
+    "path": "/stores/:store/interval"
+  },
+  {
+    "method": "GET",
+    "path": "/stores/:store/orders/:id/print"
+  }
+]

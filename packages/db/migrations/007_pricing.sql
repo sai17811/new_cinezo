@@ -1,0 +1,13 @@
+alter table stores add column max_open integer not null default 500 check(max_open>0);
+alter table stores add column gstin text;
+alter table stores add column fssai text;
+alter table stores add column seller_name text;
+alter table stores add column support_email text;
+alter table items add column tax_bps integer not null default 0 check(tax_bps between 0 and 10000);
+alter table order_lines add column tax_bps integer not null default 0;
+alter table order_lines add column tax_paise integer not null default 0;
+alter table orders add column seller jsonb not null default '{}';
+create table menu_price_history(id bigint generated always as identity primary key,item_id uuid references items,price integer not null,tax_bps integer not null,at timestamptz not null default now());
+create table agreements(id bigint generated always as identity primary key,store_id uuid references stores,version text not null,fee_bps integer not null,payee text not null,actor uuid references staff,created timestamptz default now(),unique(store_id,version));
+create table service_flags(name text primary key,enabled boolean not null);
+insert into service_flags values('checkout',true),('transfers',true);

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+backups/
+coverage/
+.DS_Store
+*.log
+!.env.staging.example
+__pycache__/
+*.pyc
