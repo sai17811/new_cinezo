@@ -77,7 +77,8 @@ export function artwork(name: string, category: string): { tone: string; glyph: 
 export function Tile({ name, category, image, size = "md" }: { name: string; category: string; image: string | null; size?: "sm" | "md" | "lg" }) {
   const art = artwork(name, category);
   return (
-    <span className={`oa-tile oa-tile-${size} tone-${art.tone}`} aria-hidden="true">
+    // Photos (images/menu/…) fill the tile; cut-out product images sit on the section colour.
+    <span className={`oa-tile oa-tile-${size} tone-${art.tone}${image?.startsWith("menu/") ? " is-photo" : ""}`} aria-hidden="true">
       {image ? (
         <img src={`/images/${image}`} alt="" width="240" height="240" loading="lazy" decoding="async" />
       ) : (

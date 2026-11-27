@@ -22,7 +22,7 @@ import type { seedFixture } from "./fixture";
 type Fixture = Awaited<ReturnType<typeof seedFixture>>;
 type Target = "RECEIVED" | "PREPARING" | "READY" | "OUT_FOR_DELIVERY" | "DELIVERED" | "COLLECTED" | "CANCELLED";
 type Delivery = "staff" | "claim" | "assigned";
-/** A sample menu item. Prices in rupees; sizes and add-ons as [name, price change in rupees]. No image: a designed tile. */
+/** A sample menu item. Prices in rupees; sizes and add-ons as [name, price change in rupees]. No image: its photo in images/menu. */
 type MenuItem = {
   name: string; price: number; category: string; image?: string; description: string;
   popular?: boolean; veg?: boolean; sizes?: [string, number][]; addons?: [string, number][];
@@ -179,7 +179,9 @@ export async function seedSampleData(data: Fixture) {
           [id, type.name, type.delivery]);
         const items: string[] = [];
         for (const [i, item] of type.menu.entries()) {
-          const values = [item.name, item.price * 100, item.category, item.image ?? null, item.description, item.popular ?? false, item.veg ?? true];
+          // Items without a cut-out use a photo from images/menu (see its CREDITS.md).
+          const image = item.image ?? `menu/${slug(item.name)}.webp`;
+          const values = [item.name, item.price * 100, item.category, image, item.description, item.popular ?? false, item.veg ?? true];
           let itemId: string;
           if (fixture && i === 0) {
             await c.query("update items set name=$2, price=$3, stock=500, category=$4, image_key=$5, description=$6, popular=$7, veg=$8 where id=$1",
