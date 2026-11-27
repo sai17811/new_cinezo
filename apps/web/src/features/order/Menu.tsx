@@ -46,6 +46,10 @@ export default function Menu({
   const byId = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const seat = seatParts(menu.seat.label);
 
+  const allSections = useMemo(
+    () => [...new Set(menu.items.map((i) => i.category))].sort((a, b) => sectionRank(a) - sectionRank(b) || a.localeCompare(b)),
+    [menu.items],
+  );
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
     const shown = q
@@ -186,7 +190,20 @@ export default function Menu({
           ))}
         </section>
       ))}
-      {query && sections.length === 0 && <p className="oa-muted oa-noresults">Nothing on the menu matches “{query}”.</p>}
+      {query && sections.length === 0 && (
+        <div className="oa-noresults" role="status">
+          <p className="oa-muted">Nothing on the menu matches “{query}”. Try a shorter word, or open a section:</p>
+          <div>
+            {allSections.map((name) => (
+              <button key={name} type="button" onClick={() => {
+                setQuery("");
+                // After the full menu renders again, jump to the section.
+                setTimeout(() => document.getElementById(`sec-${slug(name)}`)?.scrollIntoView(), 0);
+              }}>{name}</button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="oa-fineprint">Prices include GST. You pay {menu.theatre} directly. Ordering by Cinezo.</p>
 
       {count > 0 ? (

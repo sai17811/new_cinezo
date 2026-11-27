@@ -66,7 +66,7 @@ main#root .oa .oa-btn.ghost { background: var(--o-sf2); color: var(--o-tx); bord
 main#root .oa .oa-btn.wide { width: 100%; justify-content: space-between; min-height: 54px; }
 main#root .oa .oa-btn.grow { flex: 1; justify-content: space-between; }
 main#root .oa .oa-link { color: var(--o-act); font-weight: 600; font-size: 14px; padding: 6px 0; }
-main#root .oa .oa-add { min-width: 72px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--o-line); background: var(--o-sf2); color: var(--o-tx); font-weight: 650; font-size: 14px; }
+main#root .oa .oa-add { min-width: 72px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--o-act) 55%, transparent); background: color-mix(in srgb, var(--o-act) 10%, var(--o-sf)); color: var(--o-act); font-weight: 700; font-size: 14px; }
 
 .oa-stepper { display: inline-flex; align-items: center; border-radius: 10px; background: var(--o-sf2); border: 1px solid var(--o-line); min-height: 38px; }
 main#root .oa .oa-stepper button { width: 38px; height: 38px; display: grid; place-items: center; color: var(--o-tx); }
@@ -88,6 +88,8 @@ main#root .oa .oa-lede { color: var(--o-mu); margin: -4px 0 16px; }
 
 .oa-search { display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; background: var(--o-sf); border: 1px solid var(--o-line); color: var(--o-mu); }
 main#root .oa .oa-search input { border: 0; background: none; padding: 12px 0; min-height: 46px; }
+main#root .oa .oa-search input:focus-visible { outline: none; }
+.oa-search:focus-within { outline: 2px solid var(--o-act); outline-offset: 2px; }
 main#root .oa .oa-search input::-webkit-search-cancel-button { filter: grayscale(1); }
 
 .oa-again { display: flex; align-items: center; gap: 14px; justify-content: space-between; margin-top: 16px; padding: 14px; border-radius: var(--o-r); background: var(--o-sf); border: 1px solid var(--o-line); }
@@ -99,10 +101,11 @@ main#root .oa .oa-again .oa-btn { flex: none; min-height: 40px; font-size: 14px;
 .oa-rail { margin-top: 22px; }
 .oa-rail-row { display: grid; grid-auto-flow: column; grid-auto-columns: 136px; gap: 10px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 4px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
 .oa-rail-row::-webkit-scrollbar { display: none; }
-.oa-card { display: grid; gap: 8px; align-content: start; scroll-snap-align: start; }
-main#root .oa .oa-card-main { display: grid; gap: 6px; text-align: left; }
-.oa-card-name { font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; }
-main#root .oa .oa-card .oa-add, .oa-card .oa-stepper { justify-self: start; }
+/* Cards in the row are equal height; the Add button sits at the bottom so all of them line up. */
+.oa-card { display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; }
+main#root .oa .oa-card-main { display: grid; gap: 4px; text-align: left; justify-items: start; }
+.oa-card-name { font-size: 13.5px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+main#root .oa .oa-card .oa-add, .oa-card .oa-stepper { align-self: flex-start; margin-top: auto; }
 
 /* Section tabs */
 .oa-cats { position: sticky; top: calc(var(--oa-nav) + env(safe-area-inset-top, 0px)); z-index: 20; display: flex; gap: 6px; overflow-x: auto; margin: 22px -16px 0; padding: 10px 16px; background: var(--o-bg); border-bottom: 1px solid var(--o-line); scrollbar-width: none; }
@@ -126,7 +129,9 @@ main#root .oa .oa-item-main { flex: 1; min-width: 0; display: flex; gap: 12px; a
 .oa-item.is-out .oa-tile { filter: grayscale(1); opacity: .5; }
 .oa-item.is-out .oa-item-text { opacity: .55; }
 main#root .oa .oa-item.is-out .oa-item-main:disabled { opacity: 1; }
-.oa-noresults { padding: 24px 0; text-align: center; }
+.oa-noresults { padding: 24px 0; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.oa-noresults div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+main#root .oa .oa-noresults button { padding: 7px 13px; border-radius: 99px; border: 1px solid var(--o-line); background: var(--o-sf); font-size: 13.5px; font-weight: 600; }
 
 /* Tiles */
 .oa-tile { flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 12px; }

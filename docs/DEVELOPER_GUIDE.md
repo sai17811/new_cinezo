@@ -46,7 +46,8 @@ cinezo/
 ├── apps/
 │   ├── web/                  # React customer, owner, staff and admin UI
 │   │   ├── public/images/    # UI assets
-│   │   ├── src/features/     # Screen modules (currently grouped by user role)
+│   │   ├── src/features/     # Screen modules; features/order/ is the customer menu, cart and tracking
+│   │   ├── src/dashboard/    # Store, theatre and admin consoles; printSlips.ts prints order slips
 │   │   ├── src/shared/       # API client and shared frontend utilities
 │   │   ├── src/main.tsx      # Frontend router and entry point
 │   │   └── vite.config.ts    # Development server and API proxy
@@ -56,7 +57,7 @@ cinezo/
 │   ├── db/                   # PostgreSQL pool, migrations and fixture seed
 │   ├── core/                 # Business rules, authentication and payments
 │   └── contracts/            # Shared request/response validation
-├── scripts/                  # Local startup, imports, staff provision, backups
+├── scripts/                  # Local startup, imports, staff provision, backups, counter-screen.ps1 (silent printing)
 ├── tests/                    # Integration, browser, load, visual suites
 ├── infra/                    # Docker and compose resources
 ├── docs/                     # Architecture, pilot gates and developer guidance
@@ -80,23 +81,18 @@ cinezo/
 
 ## PostgreSQL database
 
-The database **already exists in source form**: `packages/db/migrations/001_pilot.sql` through `013_performance_indexes.sql`. Runtime local fixtures create PostgreSQL tables automatically. The important distinction is: migration code != a hosted, persistent production database. Set up dedicated staging and production PostgreSQL instances with backups, least-privilege DB users, connection TLS, monitoring and a restore drill before launch. Never point local fixture scripts at production.
+The database **already exists in source form**: `packages/db/migrations/001_pilot.sql` through `020_baskets_interval_options.sql` (020 adds carts across counters, interval holds, sizes and add-ons). When you add a table, also add it to the table list in `packages/db/src/archive.ts` (backups refuse to run otherwise). Runtime local fixtures create PostgreSQL tables automatically. The important distinction is: migration code != a hosted, persistent production database. Set up dedicated staging and production PostgreSQL instances with backups, least-privilege DB users, connection TLS, monitoring and a restore drill before launch. Never point local fixture scripts at production.
 
 ## GitHub: one repository, clearly separated projects
 
-From the `cinezo` folder:
+`D:\cinezo` is already a Git repository on branch `main`, with `.gitattributes` keeping LF line endings (the Docker shell scripts break with CRLF). It has no remote yet. To back it up on GitHub, create an **empty private** repository, then from the `cinezo` folder:
 
 ```bash
-git init
-git add .
-git status
-git commit -m "chore: organize Cinezo monorepo and local development"
-git branch -M main
 git remote add origin https://github.com/YOUR_ORG/cinezo.git
 git push -u origin main
 ```
 
-Create an **empty** private GitHub repository first. Replace `YOUR_ORG` with your username/organization. If this project is already a Git repository, do not rerun `git init`; use your existing remote/branch. For subsequent changes: `git checkout -b feat/order-tracking`, commit, push, open a pull request. `.gitignore` excludes local environments, dependency folders and build output. Review `git status` for secrets before every commit. GitHub Actions runs checks on pushes and PRs.
+Replace `YOUR_ORG` with your username/organization. For subsequent changes: `git checkout -b feat/order-tracking`, commit, push, open a pull request. `.gitignore` excludes local environments, dependency folders and build output. Review `git status` for secrets before every commit. GitHub Actions runs checks on pushes and PRs.
 
 Keep **one** GitHub repository for now. When deployed, create separate services from paths in this same repository: `apps/web` (static frontend), `apps/api` (backend), `apps/worker` (background jobs), plus PostgreSQL and optionally Redis. A monorepo does **not** mean frontend and backend must run on one production server.
 
@@ -104,9 +100,10 @@ Keep **one** GitHub repository for now. When deployed, create separate services 
 
 1. Private staging domain and HTTPS, configured secrets, restricted CORS/origins and paid provider test accounts.
 2. Actual Razorpay payment lifecycle verified: duplicate callbacks, failed payments, paid-but-order-not-created recovery, full/partial refunds, disputes, transfers and bank-level settlement proofs.
-3. Theatre seller verification, payment terms, seller-specific commissions/GST calculation, refund liability and customer support policy approved.
-4. Real infrastructure configuration: application logs, health/alerts, worker crash recovery, queues if needed, backups and a demonstrated restore.
-5. Authorization and role isolation, data-retention/privacy compliance, load and mobile accessibility checks, on-call procedures.
-6. Remove or isolate the legacy prototype before public deployment; keep legacy tests until its behavior is migrated and validated.
+3. Theatre onboarding terms, each counter's seller and GST details on receipts, refund liability and customer support policy approved. (Cinezo charges a subscription and takes no commission.)
+4. Carts paid once across counters verified end to end on Razorpay test keys in staging (checkout, callback, webhook, partial refunds back to the real payment), and printing checked on the stores' thermal bill printers.
+5. Real infrastructure configuration: application logs, health/alerts, worker crash recovery, queues if needed, backups and a demonstrated restore.
+6. Authorization and role isolation, data-retention/privacy compliance, load and mobile accessibility checks, on-call procedures.
+7. Remove or isolate the legacy prototype before public deployment; keep legacy tests until its behavior is migrated and validated.
 
 See `docs/BUILD_STATUS.md` and `docs/runbooks/PILOT.md` for checkpoint evidence and limitations.

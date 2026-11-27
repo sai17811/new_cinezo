@@ -15,14 +15,14 @@ Status: **Target operating model, not proof of implemented or tested behavior**.
 ## 2. Customer journey and source of truth
 
 1. Seat QR opens a short-lived, revocable seat URL. The server derives theatre/seat; do not trust client-submitted seat identity.
-2. Customer sees the theatre and seat confirmation, store status, live menu and clear collection/delivery options. Unavailable items must not remain orderable.
-3. Cart displays quantity, itemized prices, taxes/fees if applicable, order minimum, and fulfillment constraints before confirmation.
+2. Customer sees the theatre and seat, and **one menu for every counter** in the theatre, grouped by section (popcorn, drinks…), with search, "most ordered here this week" from real sales and "order again". Sold-out items stay visible but can't be added. Items can have sizes (pick one; the first is the default) and add-ons, each changing the price.
+3. **One cart, one payment.** The cart can hold items from several counters. The customer chooses *now* or *at the interval*, and seat delivery or pickup (pickup only when every counter in the cart offers it). It shows itemised prices, the best offer (a theatre-wide offer covers the cart; a counter's own offer only that counter's items), GST included and the total. Behind the scenes the cart (`baskets`) becomes one order per counter, each with only its items, sharing one tracking cookie and one collection code; the single Razorpay payment is recorded on each counter order with `payments.gateway_ref` pointing at the real payment, so refunds go back to it.
 4. Server reserves stock and calculates price from the authoritative catalog; reject stale totals and duplicate idempotency keys.
 5. Gateway test checkout begins; live gateway acceptance remains **unverified and not enabled**. Never treat a client redirect as proof of capture.
 6. Verified provider webhook/inbox updates the durable payment state idempotently. Handle out-of-order, duplicate, missing and late capture events.
-7. Kitchen receives a paid/authorized order only per agreed order-acceptance policy; clearly show acceptance and estimated fulfillment.
+7. Kitchen receives a paid order only per the agreed acceptance policy. *At the interval* orders wait as `HELD` and are released per screen ("Interval started") or one by one. When a counter presses **Accept**, it prints two slips in one job: a kitchen ticket (no prices) and the customer copy (seller, GSTIN, items, offer, amount paid), on an 80 mm bill printer by default (58 mm and A4 for testing available). Printing failures never undo the accept; staff can reprint.
 8. Runner or counter pickup dispatches based on the store's selected fulfillment method. Record actor and transition timestamps.
-9. Customer tracks ordered / accepted / preparing / ready / out for delivery / delivered, plus cancellation/refund exceptions. Avoid exposing staff private details.
+9. Customer tracks each counter's part: confirmed / preparing / ready / out for delivery / delivered or collected, with "ready in about N min" (each counter's median time over the last two weeks) and the time of each step, plus cancellation/refund exceptions. The whole cart can be cancelled until any counter starts. Avoid exposing staff private details.
 10. Finance ledger reconciles captures, refunds, transfers, holds and real bank evidence. An internal "confirmed" movement is **not** proof of bank settlement.
 11. Retain necessary transaction records, handle privacy requests and follow legal/commercial retention duties.
 
@@ -53,7 +53,7 @@ Status: **Target operating model, not proof of implemented or tested behavior**.
 
 ## 5. UI/brand standards
 
-Retain existing Cinezo visual design: near-black background `#0B0A12`, dark elevated cards `#151322`, champagne gold accents `#C9A227`, text `#F5F0E6`, Fraunces-style headings and responsive card hierarchy. Customer experience stays mobile-first; admin/owner consoles prioritize legibility on desktop and mobile. Prefer reduced-motion support, visible keyboard focus, 44px+ targets, aria-live submission feedback, currency/timestamp consistency and proper empty/error/loading states. Never expose sensitive account numbers or personal identification in public error messages.
+Flat, quiet palette shared by customer and staff screens (no gold, gradients, glows or serif headings): dark `#111113` background with `#19191c` surfaces and `#eeedea` text (dim, for ordering inside a dark auditorium), and a light theme `#f6f5f2` / `#ffffff` / `#1b1a18` for daytime. One action colour on customer screens (`#e5484d`, `#d13239` in light); staff primary buttons use the text colour. Category colours appear only on menu item tiles. Inter for all text. The slim Cinezo bar stays pinned on customer screens with the section tabs under it. Customer experience stays mobile-first; admin/owner consoles prioritize legibility on desktop and mobile. Prefer reduced-motion support, visible keyboard focus, 44px+ targets, aria-live submission feedback, currency/timestamp consistency and proper empty/error/loading states. Never expose sensitive account numbers or personal identification in public error messages.
 
 ## 6. Railway topology — near term
 
