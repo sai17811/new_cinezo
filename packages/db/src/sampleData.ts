@@ -24,7 +24,7 @@ type Target = "RECEIVED" | "PREPARING" | "READY" | "OUT_FOR_DELIVERY" | "DELIVER
 type Delivery = "staff" | "claim" | "assigned";
 /** A sample menu item. Prices in rupees; sizes and add-ons as [name, price change in rupees]. No image: its photo in images/menu. */
 type MenuItem = {
-  name: string; price: number; category: string; image?: string; description: string;
+  name: string; price: number; category: string; image?: string | null; description: string;
   popular?: boolean; veg?: boolean; sizes?: [string, number][]; addons?: [string, number][];
 };
 
@@ -99,6 +99,8 @@ const storeTypes: { name: string; delivery: Delivery; menu: MenuItem[] }[] = [
     { name: "Candy pack", price: 70, category: "Dessert", description: "Fruit gums" },
     { name: "Iced tea can", price: 110, category: "Beverages", description: "Peach, 300 ml" },
     { name: "Coconut water", price: 90, category: "Beverages", description: "Tender coconut, 200 ml" },
+    // A ₹10 order for checking Razorpay test checkout end to end (no photo: it shows a drawn tile).
+    { name: "Payment test item", price: 10, category: "Snacks", image: null, description: "₹10 item for testing Razorpay checkout. Remove before going live." },
   ] },
 ];
 // The fixture's two stores become theatre 1's Popcorn Counter and Coffee & Desserts.
@@ -180,7 +182,7 @@ export async function seedSampleData(data: Fixture) {
         const items: string[] = [];
         for (const [i, item] of type.menu.entries()) {
           // Items without a cut-out use a photo from images/menu (see its CREDITS.md).
-          const image = item.image ?? `menu/${slug(item.name)}.webp`;
+          const image = item.image === undefined ? `menu/${slug(item.name)}.webp` : item.image;
           const values = [item.name, item.price * 100, item.category, image, item.description, item.popular ?? false, item.veg ?? true];
           let itemId: string;
           if (fixture && i === 0) {

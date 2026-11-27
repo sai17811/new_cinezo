@@ -28,6 +28,8 @@ before(async () => {
     password: secret,
     persistent: false,
     autoRehydrateSymlinks: true,
+    // UTF-8 whatever the Windows code page, so ₹ and Indian-language item names store correctly.
+    initdbFlags: ["--encoding=UTF8", "--locale=C"],
     postgresFlags: ["-c", "unix_socket_directories=", "-c", "io_method=sync"],
     onLog: () => {},
   });
@@ -1085,4 +1087,11 @@ test("printing on accept: the counter gets its own slip data, with options and t
   // Another counter's order, even in the same cart, isn't this counter's to print.
   assert.equal((await slip(theirs)).status, 404);
   assert.equal((await slip(theirs, coffee.store)).status, 403);
+});
+
+test("the database stores ₹ and Indian-language menu text unchanged", async () => {
+  assert.equal((await db.pool.query("show server_encoding")).rows[0].server_encoding, "UTF8");
+  const name = "पॉपकॉर्न · பாப்கார்ன் · ₹10 combo";
+  const row = (await db.pool.query("update items set description=$2 where id=$1 returning description", [fixture.stores[1].item, name])).rows[0];
+  assert.equal(row.description, name);
 });

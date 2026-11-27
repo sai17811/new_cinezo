@@ -266,3 +266,19 @@ main#root:has(.oa) > footer { padding-bottom: calc(96px + env(safe-area-inset-bo
   .oa-bill { border: 0; }
   .oa-bill > :not(summary) { display: block; }
 }
+
+/* ── The Golden Drop (goldenDrop.ts) ─────────────────────────── */
+/* The slot around Add / the stepper exists only so the drop can find the item's picture. */
+.oa-add-slot { display: contents; }
+/* 100 ms press feedback on Add and +. */
+main#root .oa .oa-add, main#root .oa .oa-stepper button { transition: transform 100ms ease-out; }
+main#root .oa .oa-add:active, main#root .oa .oa-stepper button:active { transform: scale(.94); }
+/* The flying copy: fixed to the screen, never tappable, so scrolling and taps pass through. */
+.gd-flight { position: fixed; z-index: 70; pointer-events: none; contain: layout style; }
+.gd-axis, .gd-drop { width: 100%; height: 100%; }
+.gd-drop { position: relative; will-change: transform, opacity; }
+.gd-drop img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.gd-shadow { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 10px 22px rgba(0, 0, 0, .45); opacity: 0; }
+/* The landing ripple stays inside the bar, in a soft tint of the accent: no bright flash in a dark auditorium. */
+.oa-bar .oa-btn { position: relative; overflow: hidden; isolation: isolate; }
+.gd-ripple { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; background: color-mix(in srgb, var(--o-act-tx) 20%, transparent); transform: scale(0); }

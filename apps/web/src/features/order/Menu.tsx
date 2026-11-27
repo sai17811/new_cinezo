@@ -3,7 +3,7 @@
  * (popcorn, drinks…), not by which counter makes it. Simple items add with one tap;
  * items with sizes or add-ons open a sheet. One cart, one payment.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../shared/api";
 import Challenge from "../../shared/Challenge";
@@ -11,6 +11,7 @@ import { lastOrder, rememberOrder, useCart } from "./cart";
 import {
   fromPrice, lineKey, MAX_QTY, type MenuItem, optionNames, type Quote, rupees, type SeatMenu, seatParts, sectionRank, unitPrice,
 } from "./model";
+import { cancelDrops, fadeOut, goldenDrop, riseBar } from "./goldenDrop";
 import { Header } from "./Header";
 import { Sheet, Stepper } from "./Sheet";
 import { Tile, VegMark } from "./Tile";
@@ -81,7 +82,27 @@ export default function Menu({
   const quote = useQuote(tag, cartItems(cart.lines, byId), code);
   const estimate = cart.lines.reduce((n, l) => n + (byId.has(l.id) ? unitPrice(byId.get(l.id) as MenuItem, l.options) * l.qty : 0), 0);
   const inCart = (id: string) => cart.lines.filter((l) => l.id === id).reduce((n, l) => n + l.qty, 0);
-  const quickAdd = (item: MenuItem) => (item.options.length ? setOpen(item) : cart.add(item.id, []));
+  // What a screen reader hears after an add (the drop itself is visual only).
+  const [added, setAdded] = useState("");
+  /** Start the drop first (it only reads positions), then update the cart straight away. */
+  const dropIn = (item: MenuItem, from: HTMLImageElement | null) => {
+    goldenDrop(from);
+    setAdded(item.name);
+  };
+  const quickAdd = (item: MenuItem, from: HTMLImageElement | null) => {
+    if (item.options.length) return setOpen(item);
+    dropIn(item, from);
+    cart.add(item.id, []);
+  };
+  const step = (item: MenuItem, delta: number, from: HTMLImageElement | null) => {
+    if (delta > 0 && inCart(item.id) < MAX_QTY) dropIn(item, from);
+    cart.change(lineKey(item.id, []), delta);
+  };
+  const openCart = () => {
+    cancelDrops();
+    setCartOpen(true);
+  };
+  useEffect(() => cancelDrops, []);
 
   const [active, setActive] = useState("");
   const nav = useRef<HTMLElement>(null);
@@ -152,7 +173,7 @@ export default function Menu({
                   <span className="oa-card-name">{item.name}</span>
                   <span className="oa-price">{item.options.some((o) => o.kind === "size") ? "from " : ""}{rupees(fromPrice(item))}</span>
                 </button>
-                <AddButton item={item} qty={inCart(item.id)} onAdd={() => quickAdd(item)} onChange={(d) => cart.change(lineKey(item.id, []), d)} />
+                <AddButton item={item} qty={inCart(item.id)} onAdd={(from) => quickAdd(item, from)} onChange={(d, from) => step(item, d, from)} />
               </article>
             ))}
           </div>
@@ -185,7 +206,7 @@ export default function Menu({
                   </span>
                 </span>
               </button>
-              {item.sold_out ? <span className="oa-soldout">Sold out</span> : <AddButton item={item} qty={inCart(item.id)} onAdd={() => quickAdd(item)} onChange={(d) => cart.change(lineKey(item.id, []), d)} />}
+              {item.sold_out ? <span className="oa-soldout">Sold out</span> : <AddButton item={item} qty={inCart(item.id)} onAdd={(from) => quickAdd(item, from)} onChange={(d, from) => step(item, d, from)} />}
             </article>
           ))}
         </section>
@@ -206,25 +227,39 @@ export default function Menu({
       )}
       <p className="oa-fineprint">Prices include GST. You pay {menu.theatre} directly. Ordering by Cinezo.</p>
 
+      <p className="oa-sr" role="status" aria-live="polite">
+        {added && count > 0 ? `${added} added. Your order: ${count} item${count === 1 ? "" : "s"}, ${rupees(quote.data?.total ?? estimate)}.` : ""}
+      </p>
       {count > 0 ? (
-        <div className="oa-bar">
-          <button type="button" className="oa-btn primary wide" onClick={() => setCartOpen(true)}>
-            <span>View order · {count} item{count === 1 ? "" : "s"}</span>
-            {/* After offers, so the bar never shows a different amount from the cart. */}
-            {quote.data && !quote.isPlaceholderData && quote.data.discount > 0 ? (
-              <span className="oa-bar-price"><s>{rupees(quote.data.subtotal)}</s>{rupees(quote.data.total)}</span>
-            ) : (
-              <span>{rupees(quote.data?.total ?? estimate)}</span>
-            )}
-          </button>
-        </div>
+        <CartBar onOpen={openCart}>
+          <span>View order · {count} item{count === 1 ? "" : "s"}</span>
+          {/* After offers, so the bar never shows a different amount from the cart. The drop lands on this price. */}
+          {quote.data && !quote.isPlaceholderData && quote.data.discount > 0 ? (
+            <span className="oa-bar-price" data-drop-target><s>{rupees(quote.data.subtotal)}</s>{rupees(quote.data.total)}</span>
+          ) : (
+            <span data-drop-target>{rupees(quote.data?.total ?? estimate)}</span>
+          )}
+        </CartBar>
       ) : trackedId ? (
         <div className="oa-bar">
           <button type="button" className="oa-btn ghost wide" onClick={onTrack}><span>Your current order</span><span>Track →</span></button>
         </div>
       ) : null}
 
-      {open && <ItemSheet item={open} store={menu.stores.find((s) => s.id === open.store_id)?.name} onClose={() => setOpen(null)} onAdd={(options, qty) => { cart.add(open.id, options, qty); setOpen(null); }} />}
+      {open && (
+        <ItemSheet
+          item={open}
+          store={menu.stores.find((s) => s.id === open.store_id)?.name}
+          onClose={() => setOpen(null)}
+          onAdd={(options, qty) => {
+            // The picture lifts out of the sheet while the sheet fades away.
+            dropIn(open, document.querySelector<HTMLImageElement>(".oa-sheet .oa-detail .oa-tile img"));
+            fadeOut(document.querySelector(".oa-layer"));
+            cart.add(open.id, options, qty);
+            setOpen(null);
+          }}
+        />
+      )}
       {cartOpen && (
         <CartSheet
           tag={tag} menu={menu} byId={byId} cart={cart} local={local} siteKey={siteKey} code={code} setCode={setCode}
@@ -237,13 +272,34 @@ export default function Menu({
 }
 
 
-/** "Add", or a stepper once a plain item is in the cart. Items with options always reopen the sheet. */
-function AddButton({ item, qty, onAdd, onChange }: { item: MenuItem; qty: number; onAdd: () => void; onChange: (d: number) => void }) {
-  if (qty && !item.options.length) return <Stepper qty={qty} max={MAX_QTY} label={item.name} onChange={onChange} />;
+/** The "View order" bar. When the first item's drop is on its way, it rises to meet it. */
+function CartBar({ onOpen, children }: { onOpen: () => void; children: React.ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => riseBar(bar.current), []);
   return (
-    <button type="button" className="oa-add" aria-label={`Add ${item.name}`} onClick={onAdd}>
-      {qty ? `${qty} added` : "Add"}
-    </button>
+    <div className="oa-bar" ref={bar}>
+      <button type="button" className="oa-btn primary wide" onClick={onOpen}>{children}</button>
+    </div>
+  );
+}
+
+/** "Add", or a stepper once a plain item is in the cart. Items with options always reopen the sheet. */
+function AddButton({ item, qty, onAdd, onChange }: {
+  item: MenuItem; qty: number; onAdd: (from: HTMLImageElement | null) => void; onChange: (d: number, from: HTMLImageElement | null) => void;
+}) {
+  // The item's picture, for the drop: in the same card or row as this button.
+  const slot = useRef<HTMLSpanElement>(null);
+  const picture = () => slot.current?.closest("article")?.querySelector<HTMLImageElement>(".oa-tile img") ?? null;
+  return (
+    <span className="oa-add-slot" ref={slot}>
+      {qty && !item.options.length ? (
+        <Stepper qty={qty} max={MAX_QTY} label={item.name} onChange={(d) => onChange(d, picture())} />
+      ) : (
+        <button type="button" className="oa-add" aria-label={`Add ${item.name}`} onClick={() => onAdd(picture())}>
+          {qty ? `${qty} added` : "Add"}
+        </button>
+      )}
+    </span>
   );
 }
 

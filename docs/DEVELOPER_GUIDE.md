@@ -81,7 +81,7 @@ cinezo/
 
 ## PostgreSQL database
 
-The database **already exists in source form**: `packages/db/migrations/001_pilot.sql` through `020_baskets_interval_options.sql` (020 adds carts across counters, interval holds, sizes and add-ons). When you add a table, also add it to the table list in `packages/db/src/archive.ts` (backups refuse to run otherwise). Runtime local fixtures create PostgreSQL tables automatically. The important distinction is: migration code != a hosted, persistent production database. Set up dedicated staging and production PostgreSQL instances with backups, least-privilege DB users, connection TLS, monitoring and a restore drill before launch. Never point local fixture scripts at production.
+The database **already exists in source form**: `packages/db/migrations/001_pilot.sql` through `020_baskets_interval_options.sql` (020 adds carts across counters, interval holds, sizes and add-ons). When you add a table, also add it to the table list in `packages/db/src/archive.ts` (backups refuse to run otherwise). Create staging and production databases with **UTF-8** encoding (the local preview and tests do this explicitly), or menu text with ₹ or Indian-language names will be rejected. Runtime local fixtures create PostgreSQL tables automatically. The important distinction is: migration code != a hosted, persistent production database. Set up dedicated staging and production PostgreSQL instances with backups, least-privilege DB users, connection TLS, monitoring and a restore drill before launch. Never point local fixture scripts at production.
 
 ## GitHub: one repository, clearly separated projects
 

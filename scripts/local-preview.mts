@@ -59,6 +59,8 @@ const cluster = new EmbeddedPostgres({
   password: pass,
   persistent: false,
   autoRehydrateSymlinks: true,
+  // UTF-8 whatever the Windows code page, so ₹ and Indian-language item names store correctly.
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
   postgresFlags: ["-c", "unix_socket_directories=", "-c", "io_method=sync"],
   // Keep the tail of Postgres output so a failed start can say why.
   onLog: (message: string) => {
